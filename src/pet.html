@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta http-equiv="Content-Security-Policy"
+        content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' file: data:;">
+  <link rel="stylesheet" href="styles.css">
+  <title>数码宝贝</title>
+</head>
+<body class="pet">
+  <canvas id="pet-canvas"></canvas>
+
+  <div id="bubble-layer">
+    <div class="bubble" id="bubble"></div>
+    <div id="chat-input-wrap">
+      <input id="chat-input" type="text" maxlength="200" placeholder="跟它说点什么…">
+      <button id="chat-send">发送</button>
+    </div>
+  </div>
+
+  <div id="quick-menu">
+    <button data-care="feed">🍖 喂食</button>
+    <button data-care="pet">🤚 抚摸</button>
+    <button data-care="praise">💬 夸奖</button>
+    <button data-care="train">💪 训练</button>
+    <button data-care="clean">🧽 清洁</button>
+    <button data-care="scold">⚡ 斥责</button>
+    <hr>
+    <button data-act="battle">⚔ 对战一场</button>
+    <button data-act="status">📊 状态</button>
+    <button data-act="dex">📖 图鉴</button>
+    <hr>
+    <button data-act="settings">⚙ 设置</button>
+  </div>
+
+  <script type="module" src="app/pet-window.js"></script>
+</body>
+</html>

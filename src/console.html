@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta http-equiv="Content-Security-Policy"
+        content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' file: data:;">
+  <link rel="stylesheet" href="styles.css">
+  <title>数码宝贝</title>
+</head>
+<body class="page">
+  <nav>
+    <button data-route="status" class="active">状态</button>
+    <button data-route="battle">对战</button>
+    <button data-route="dex">图鉴</button>
+    <button data-route="hatch">选蛋</button>
+    <button id="openSettings" style="margin-left:auto">⚙ 设置</button>
+  </nav>
+  <div id="view"></div>
+  <script type="module" src="app/console-page.js"></script>
+</body>
+</html>

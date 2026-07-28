@@ -1,196 +1,106 @@
-# AIBotPet
+# 数码宝贝桌宠
 
-A desktop pet powered by AI. Pixel-art characters live on your screen — they walk, idle, react, and chat with you through any OpenAI-compatible API. Supports web search so your pet can answer real-time questions.
+一只住在桌面上的数码宝贝。**完整的进化链**、**大模型驱动的对话**，而且你怎么对它，决定它长成什么样。
 
-Built with Electron. No frameworks, just vanilla JS + Canvas.
+素材和进化数据直接解析自 Vital Bracelet 的 DIM / BE Memory 卡带：**51 张卡、882 只数码宝贝、1472 条进化边**，全部带日文名 / 英文名 / 中文译名。
 
-![Gabumon Desktop Pet](assets/gabumon.png)
+---
 
-## Features
+## 玩法
 
-- **Multi-pet support** — switch between Gabumon and Kirby (more can be added)
-- Transparent, frameless, always-on-top window
-- Sprite sheet animation engine with automatic background removal
-- Pet state machine: idle, walk, jump, taunt, hurt, win, attack...
-- AI chat via any OpenAI-compatible endpoint
-- **LLM-driven web search** — the AI decides when to search (via PPIO Web Search API)
-- Chat bubble with typewriter effect
-- Smart chat positioning (flips above/below based on screen position)
-- Drag the pet anywhere on screen
-- Right-click pet to open settings
+1. **选一颗蛋** — 每块卡带是一条独立血统，51 个起点任选
+2. **养** — 喂食、抚摸、夸奖、训练、清洁、斥责，都会累积不同的养育倾向
+3. **聊** — 双击它开始对话。大模型每轮会暗中给你的表现打分（温柔度 / 纪律性 / 活跃度）
+4. **进化** — 六个阶段：幼年期I → 幼年期II → 成长期 → 成熟期 → 完全体 → 究极体
 
-## Quick Start
+进化分支由**卡带原生条件**（时长 / 活力值 / PP / 对战次数 / 胜率）**加上你的养育风格**共同决定：
+
+| 养育风格 | 倾向属性 |
+|---|---|
+| 温柔 | 疫苗种 |
+| 严厉 | 病毒种 |
+| 均衡 | 数据种 |
+| 放养 | 自由种 |
+
+同一颗蛋，不同的养法会长成完全不同的究极体。时间轴按桌宠节奏压缩了约 10 倍，一天之内能走完一条完整的链。
+
+---
+
+## 上手
 
 ```bash
-git clone https://github.com/KoujiMinamoto/aibotpet.git
-cd aibotpet
 npm install
+
+# 从卡带生成数据库（首次必须跑，约 60MB）
+python3 tools/build_db.py build/db
+
 npm start
 ```
 
-> If `npm install` fails downloading the Electron binary, try setting a mirror:
-> ```bash
-> ELECTRON_MIRROR="https://npmmirror.com/mirrors/electron/" npm install
-> ```
+生成数据库需要 Python 3 和 Pillow，以及原始的 `.bin` 卡带文件（路径见 `tools/export_nameplates.py` 顶部的 `ROOT`）。
 
-## Controls
+## 配置 AI
 
-| Action | Effect |
+右键数码宝贝 → **设置**，或托盘图标 → 设置。
+
+**所有 AI 配置都由你自己填写，程序不内置任何密钥。** 任何兼容 OpenAI `/chat/completions` 的服务都能用：
+
+| 服务 | Base URL | 模型名 |
+|---|---|---|
+| OpenAI | `https://api.openai.com/v1` | `gpt-4o-mini` |
+| DeepSeek | `https://api.deepseek.com/v1` | `deepseek-chat` |
+| OpenRouter | `https://openrouter.ai/api/v1` | `anthropic/claude-sonnet-4` |
+| Ollama（本地） | `http://localhost:11434/v1` | `llama3`（API Key 留空） |
+
+Base URL 填到 `/v1` 为止，不要带 `/chat/completions`。填完可以点**测试连接**。
+
+**联网搜索**（可选）：填入 [PPIO](https://ppio.com) 的 token 后，数码宝贝被问到天气、新闻这类实时问题时会自己决定要不要联网查。需要模型支持 function calling，本地小模型可能不支持，留空即关闭。
+
+---
+
+## 操作
+
+| 操作 | 效果 |
 |---|---|
-| **Drag** | Move pet anywhere on screen |
-| **Click** | Pet reacts (taunt animation) |
-| **Double-click** | Open/close chat input |
-| **Right-click** | Open settings panel |
-| **Tray icon** | Settings / Quit |
+| 拖动 | 把它挪到任意位置 |
+| 单击 | 摸摸它 |
+| 双击 | 打开对话框 |
+| 右键 | 快捷菜单（喂食 / 训练 / 对战 / 图鉴 / 设置…） |
+| 托盘 | 控制台 / 图鉴 / 设置 / 退出 |
 
-## Settings
+窗口是透明且点击穿透的，只有鼠标真正落在它身上时才会接管，不会挡住下面的东西。
 
-Right-click the pet to open Settings.
+---
 
-| Field | Description |
-|---|---|
-| **Pet** | Choose your pet (Gabumon / Kirby) |
-| **API Base URL** | The API endpoint base URL (without `/chat/completions`) |
-| **API Key** | Your API key (leave empty for local models) |
-| **Model** | Model name to use |
-| **Web Search Token** | PPIO API token for web search (optional) |
-| **Pet Scale** | Sprite display scale (1-5) |
-
-### AI Provider Examples
-
-**OpenAI**
-```
-Base URL: https://api.openai.com/v1
-API Key:  sk-xxxxx
-Model:    gpt-4o-mini
-```
-
-**Claude (via OpenAI-compatible proxy / OpenRouter)**
-```
-Base URL: https://openrouter.ai/api/v1
-API Key:  sk-or-xxxxx
-Model:    anthropic/claude-sonnet-4
-```
-
-**DeepSeek**
-```
-Base URL: https://api.deepseek.com/v1
-API Key:  sk-xxxxx
-Model:    deepseek-chat
-```
-
-**Ollama (local)**
-```
-Base URL: http://localhost:11434/v1
-API Key:  (leave empty)
-Model:    llama3
-```
-
-**Groq**
-```
-Base URL: https://api.groq.com/openai/v1
-API Key:  gsk_xxxxx
-Model:    llama-3.3-70b-versatile
-```
-
-**[OpenClaw](https://openclaw.ai) (remote personal AI assistant)**
-```
-Base URL: https://your-openclaw-host:port/v1
-API Key:  your-openclaw-auth-token
-Model:    (any value — OpenClaw uses its own configured model)
-```
-
-OpenClaw is an open-source personal AI agent with persistent memory, skills, browser control, and 50+ integrations. When connected, your desktop pet becomes a front-end to your OpenClaw — it can do everything OpenClaw can (manage emails, calendar, files, run code, browse the web, etc.) while staying in character. Point the Base URL to your remote OpenClaw gateway and use the auth token from your OpenClaw config.
-
-Any service that implements the `/chat/completions` endpoint in OpenAI format will work.
-
-### Web Search
-
-Fill in the **Web Search Token** field with a [PPIO](https://ppio.com) API token. The LLM will automatically decide when to search the web using function calling — for example when asked about weather, news, or real-time data. Leave empty to disable.
-
-## Available Pets
-
-### Gabumon
-- Shy but loyal Digimon with Blue Blaster attack
-- Scale: 3x (48px base frames)
-- Animations: idle, walk, jump, taunt, hurt, recover, win, blueBlaster, shocked, and more
-
-### Kirby
-- Cheerful pink puffball from Dream Land
-- Scale: 5x (~22px base frames)
-- Animations: idle, walk, jump, taunt, hurt, win, inhale, float, run
-
-## Adding a New Pet
-
-Create a config file in `src/pets/yourpet.js`:
-
-```javascript
-window.PET_CONFIGS = window.PET_CONFIGS || {};
-
-window.PET_CONFIGS.yourpet = {
-  name: 'YourPet',
-  spriteSheet: '../assets/yourpet.png',
-  scale: 3,
-  defaultFrameW: 48,
-  backgrounds: [              // colors to remove, or [] if already transparent
-    { r: 255, g: 0, b: 255 },
-  ],
-  bgTolerance: 12,
-  animations: {
-    idle: { frames: [{ x, y, w, h }, ...], speed: 180, loop: true },
-    walk: { frames: [...], speed: 110, loop: true },
-    // at minimum: idle and walk
-  },
-  emotionMap: {               // maps AI emotion tags to animation names
-    happy: 'win', sad: 'hurt', angry: 'attack', greeting: 'taunt', neutral: 'idle', ...
-  },
-  stateTransitions: {         // what state to go to after a non-looping animation ends
-    hurt: 'idle',
-  },
-  greeting: "Hi! Double-click me to chat!",
-  clickReaction: { state: 'taunt', text: '*hello!*' },
-  chatPlaceholder: 'Talk to YourPet...',
-  systemPrompt: `You are YourPet... [emotion:TAG] ...`,
-};
-```
-
-Then add the script tag in `src/index.html` and a `<option>` in `src/settings.html`.
-
-## Project Structure
+## 结构
 
 ```
-aibotpet/
-├── main.js              # Electron main process (window, tray, IPC)
-├── preload.js           # Context bridge (renderer ↔ main)
-├── src/
-│   ├── index.html       # Main page
-│   ├── styles.css       # Styles (pet window + settings)
-│   ├── renderer.js      # Game loop, input handling, pet switching
-│   ├── sprite.js        # Generic sprite engine (load, animate, render)
-│   ├── pet.js           # Behavior state machine
-│   ├── chat.js          # Chat bubble UI
-│   ├── ai-client.js     # AI client with function-calling web search
-│   ├── settings.html    # Settings page
-│   └── pets/
-│       ├── gabumon.js   # Gabumon config (frames, AI personality)
-│       └── kirby.js     # Kirby config (frames, AI personality)
-└── assets/
-    ├── gabumon.png      # Gabumon sprite sheet
-    └── kirby.png        # Kirby sprite sheet
+main.js                  Electron 主进程：窗口 / 托盘 / IPC / 存档 / LLM 转发
+preload.js               contextBridge
+src/
+  pet.html               透明置顶的桌宠窗口
+  console.html           控制台：选蛋 / 状态 / 图鉴
+  settings.html          设置
+  engine/
+    evolution.js         进化条件判定与分支选择
+    care.js              养成数值、衰减、养育风格
+    battle.js            简化自动对战（战力 + 属性克制）
+  llm/client.js          大模型客户端 + 人格构建 + 隐藏评分解析
+  app/                   各窗口的界面逻辑
+tools/
+  vbcard.py              DIM / BEM 卡带解析器
+  build_db.py            产出 build/db/digimon.json + sprites/
+  export_nameplates.py   导出名字牌供识别
+  merge_names.py         合并中英译名
+  reconcile_charts.py    用官方中文图鉴校正译名
 ```
 
-## How It Works
+数据管线的完整说明、格式逆向记录和设计决策见 **[REDESIGN.md](REDESIGN.md)**。
 
-1. **Sprite Engine** loads the PNG, optionally removes background colors, and renders frames to a Canvas with pixel-art scaling
+---
 
-2. **Pet Configs** define everything per-character: frame coordinates, animations, emotion mappings, AI personality, and UI strings
+## 数据来源与授权
 
-3. **State Machine** drives autonomous behavior: idle → walk → jump → taunt. AI chat emotions override the current state via per-pet emotion maps
+卡带数据解析参考 [cfogrady/VB-DIM-Reader](https://github.com/cfogrady/VB-DIM-Reader)（MIT）。
 
-4. **AI Client** sends messages to any OpenAI-compatible `/chat/completions` endpoint. When web search is enabled, it passes a `web_search` tool definition — the LLM decides whether to call it. If triggered, the client executes the PPIO search and feeds results back for a final response
-
-5. **Rendering** is bottom-aligned — sprites of different heights keep their feet anchored at the same position
-
-## License
-
-Gabumon sprite sheet ripped by Ploaj. Kirby sprite sheet ripped by Jackster. This project is for personal/educational use.
+数码宝贝的精灵图、名称和进化数据版权归 **万代（BANDAI）/ 东映动画**所有，本项目仅供个人学习与研究使用，不含任何卡带数据本身 —— 你需要自备 `.bin` 文件才能生成数据库。
