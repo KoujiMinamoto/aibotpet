@@ -1,89 +1,61 @@
 <!DOCTYPE html>
-<html>
+<html lang="zh-CN">
 <head>
   <meta charset="UTF-8">
+  <meta http-equiv="Content-Security-Policy"
+        content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' file:;">
   <link rel="stylesheet" href="styles.css">
-  <title>Pet Settings</title>
+  <title>设置</title>
 </head>
-<body>
-  <div class="settings-page">
-    <h2>Pet Settings</h2>
+<body class="page">
+  <h1>设置</h1>
+  <p class="sub">AI 相关的配置全部由你自己填写，程序不内置任何密钥，也不会把它们发到别处。</p>
 
-    <label for="pet">Pet</label>
-    <select id="pet">
-      <option value="gabumon">Gabumon</option>
-      <option value="kirby">Kirby</option>
-    </select>
-
-    <label for="baseURL">API Base URL (without /chat/completions)</label>
-    <input id="baseURL" type="text" placeholder="https://api.openai.com/v1">
-
-    <label for="apiKey">API Key</label>
-    <input id="apiKey" type="password" placeholder="sk-...">
-
-    <label for="model">Model</label>
-    <input id="model" type="text" placeholder="gpt-4o-mini">
-
-    <label for="webSearchToken">Web Search Token (PPIO, optional)</label>
-    <input id="webSearchToken" type="password" placeholder="Leave empty to disable">
-
-    <label for="petScale">Pet Scale (1-5)</label>
-    <input id="petScale" type="number" min="1" max="5" value="3">
-
-    <button id="saveBtn">Save</button>
-    <div class="settings-status" id="status"></div>
+  <h2>AI 接口</h2>
+  <div class="hint">
+    任何兼容 OpenAI <code>/chat/completions</code> 的服务都能用。Base URL 填到 <code>/v1</code> 为止，<b>不要</b>带上 <code>/chat/completions</code>。<br>
+    · OpenAI &nbsp;<code>https://api.openai.com/v1</code> &nbsp;+&nbsp; <code>gpt-4o-mini</code><br>
+    · DeepSeek &nbsp;<code>https://api.deepseek.com/v1</code> &nbsp;+&nbsp; <code>deepseek-chat</code><br>
+    · OpenRouter &nbsp;<code>https://openrouter.ai/api/v1</code> &nbsp;+&nbsp; <code>anthropic/claude-sonnet-4</code><br>
+    · Ollama 本地 &nbsp;<code>http://localhost:11434/v1</code> &nbsp;+&nbsp; <code>llama3</code>（API Key 留空）
   </div>
 
-  <script>
-    (async () => {
-      const api = window.electronAPI;
-      const settings = await api.getSettings();
+  <label for="baseURL">Base URL</label>
+  <input id="baseURL" type="text" placeholder="https://api.openai.com/v1" spellcheck="false">
 
-      document.getElementById('pet').value = settings.pet || 'gabumon';
-      document.getElementById('baseURL').value = settings.apiBaseURL || '';
-      document.getElementById('apiKey').value = settings.apiKey || '';
-      document.getElementById('model').value = settings.model || '';
-      document.getElementById('webSearchToken').value = settings.webSearchToken || '';
-      document.getElementById('petScale').value = settings.petScale || 3;
+  <label for="apiKey">API Key<span class="sub" style="display:inline;margin:0"> — 本地模型可留空</span></label>
+  <input id="apiKey" type="password" placeholder="sk-..." spellcheck="false">
 
-      const saveBtn = document.getElementById('saveBtn');
-      const status = document.getElementById('status');
+  <label for="model">模型名</label>
+  <input id="model" type="text" placeholder="gpt-4o-mini" spellcheck="false">
 
-      saveBtn.addEventListener('click', async () => {
-        let baseURL = document.getElementById('baseURL').value.trim();
-        baseURL = baseURL.replace(/\/chat\/completions\/?$/, '');
-        document.getElementById('baseURL').value = baseURL;
+  <div class="row">
+    <button class="ghost" id="testBtn">测试连接</button>
+    <span class="status" id="testStatus"></span>
+  </div>
 
-        const updated = {
-          pet: document.getElementById('pet').value,
-          apiBaseURL: baseURL,
-          apiKey: document.getElementById('apiKey').value.trim(),
-          model: document.getElementById('model').value.trim(),
-          webSearchToken: document.getElementById('webSearchToken').value.trim(),
-          petScale: parseInt(document.getElementById('petScale').value) || 3,
-          walkSpeed: settings.walkSpeed || 2,
-        };
-        try {
-          saveBtn.disabled = true;
-          saveBtn.textContent = 'Saving...';
-          await api.saveSettings(updated);
-          saveBtn.textContent = 'Saved ✓';
-          saveBtn.style.background = '#339933';
-          status.textContent = 'Settings saved successfully!';
-          status.style.color = '#77cc77';
-        } catch (e) {
-          saveBtn.textContent = 'Save';
-          status.textContent = 'Save failed: ' + e.message;
-          status.style.color = '#cc7777';
-        }
-        setTimeout(() => {
-          saveBtn.disabled = false;
-          saveBtn.textContent = 'Save';
-          saveBtn.style.background = '';
-          status.textContent = '';
-        }, 3000);
-      });
-    })();
-  </script>
+  <h2>联网搜索（可选）</h2>
+  <div class="hint">
+    填入 <a data-url="https://ppio.com">PPIO</a> 的 API Token 后，数码宝贝在被问到天气、新闻这类实时问题时会自己决定要不要联网查。留空则关闭。<br>
+    需要模型支持 function calling；本地小模型可能不支持，关掉即可。
+  </div>
+  <label for="webSearchToken">Web Search Token</label>
+  <input id="webSearchToken" type="password" placeholder="留空则不启用" spellcheck="false">
+
+  <h2>显示</h2>
+  <label for="petScale">桌宠缩放（1–6 倍）</label>
+  <input id="petScale" type="number" min="1" max="6" step="1" value="3">
+
+  <div class="row" style="margin-top:18px">
+    <button class="primary" id="saveBtn">保存</button>
+    <span class="status" id="saveStatus"></span>
+  </div>
+
+  <h2>存档</h2>
+  <p class="sub">重置后当前这只数码宝贝会消失，图鉴收集记录也会一并清空，无法撤销。</p>
+  <button class="danger" id="resetBtn">重置存档，重新选蛋</button>
+  <span class="status" id="resetStatus"></span>
+
+  <script type="module" src="app/settings-page.js"></script>
 </body>
 </html>

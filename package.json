@@ -1,15 +1,16 @@
 {
-  "name": "aibotpet",
-  "version": "1.0.0",
-  "description": "AI Desktop Pet - Gabumon",
+  "name": "digimon-desktop-pet",
+  "version": "2.0.0",
+  "description": "AI 数码宝贝桌宠 — 完整进化链养成，由大模型对话驱动养育风格",
   "main": "main.js",
   "scripts": {
     "start": "electron .",
+    "build:data": "python3 tools/build_db.py build/db",
     "build": "electron-builder --mac"
   },
   "build": {
-    "appId": "com.koujiminamoto.aibotpet",
-    "productName": "AIBotPet",
+    "appId": "com.koujiminamoto.digimonpet",
+    "productName": "DigimonPet",
     "mac": {
       "icon": "assets/icon.icns",
       "category": "public.app-category.entertainment",
@@ -21,7 +22,12 @@
       "src/**/*",
       "assets/**/*"
     ],
-    "extraResources": [],
+    "extraResources": [
+      {
+        "from": "build/db",
+        "to": "db"
+      }
+    ],
     "directories": {
       "output": "dist"
     }
